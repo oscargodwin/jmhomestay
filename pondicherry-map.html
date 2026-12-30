@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JM Home Stay Pondicherry Attractions Map Draft</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>body{font-family:system-ui;margin:0;background:#fbfaf7;color:#222}header{padding:20px}h1{margin:0 0 6px}#map{height:72vh;min-height:520px}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 20px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.leaflet-popup-content img{width:180px;height:110px;object-fit:cover;border-radius:10px}</style></head><body>
+<header><h1>Pondicherry attractions from JM Home Stay</h1><p>Draft only. Original live website untouched. Tap any pin for distance, photo and Google Maps link.</p></header>
+<div class="legend"><span><i class="dot" style="background:#14532d"></i> JM Home Stay</span><span><i class="dot" style="background:#d97706"></i> On the way</span><span><i class="dot" style="background:#2563eb"></i> Day</span><span><i class="dot" style="background:#7c3aed"></i> Evening</span></div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
+const places=[
+["JM Home Stay",11.93337,79.82066,"home","Your reference point","https://maps.app.goo.gl/XnV3w8XRzDnWEswE6?g_st=ic","assets/living-room.jpg"],
+["SVARAM Sound Garden",12.003,79.802,"otw","Auroville side","https://maps.app.goo.gl/s3euZs7uBKGh2ULZ6","assets/attractions/svaram.jpg"],
+["Auroville / Matrimandir",12.00798,79.81162,"otw","14 km · 30-35 min","https://maps.app.goo.gl/XQKhaktpvtKKxVq19","assets/attractions/auroville.jpg"],
+["Mangrove Forest Boating",11.90081,79.81214,"otw","4.4 km · about 13 min","https://maps.app.goo.gl/u3Qwc1i7GfVbSGoH9","assets/attractions/mangrove.jpg"],
+["Sri Aurobindo Ashram",11.9366,79.83401,"day","2.6 km · about 10 min","https://maps.app.goo.gl/DkbMKexykevrPgBr9","assets/attractions/ashram.jpg"],
+["Manakula Vinayagar Temple",11.93603,79.83428,"day","2.5 km · about 10 min","https://maps.app.goo.gl/FaRh9B59CCDjqwBY7","assets/attractions/temple.jpg"],
+["Puducherry Museum",11.93563,79.83254,"day","2.2 km · about 10 min","https://maps.app.goo.gl/2maBvAT92Pagp3YKA","assets/attractions/museum.jpg"],
+["Botanical Garden",11.92825,79.82448,"day","0.9 km · about 4 min","https://maps.app.goo.gl/3a3dXpUf8dGxBa5z7","assets/attractions/botanical.jpg"],
+["Sacred Heart Basilica",11.92603,79.82695,"day","1.4 km · about 6 min","https://www.google.com/maps/search/?api=1&query=Sacred+Heart+Basilica+Puducherry","assets/attractions/sacred-heart.jpg"],
+["Rock Beach",11.93393,79.83603,"evening","2.7 km · about 11 min","https://maps.app.goo.gl/FN6jyPGDHqs3dkue9","assets/attractions/rock-beach.jpg"],
+["Our Lady of Angels Church",11.92957,79.83431,"evening","2.0 km · about 9 min","https://maps.app.goo.gl/CFQXidCazY7N4y357","assets/attractions/church.jpg"],
+["French Colony / White Town",11.935,79.832,"evening","about 2.5 km","https://maps.app.goo.gl/4PdXmNyTBa6nspiD9","assets/attractions/french.jpg"],
+["Light House",11.93323,79.83591,"evening","2.6 km · about 11 min","https://maps.app.goo.gl/FN6jyPGDHqs3dkue9","assets/attractions/lighthouse.jpg"],
+["Pondy Marina",11.91311,79.8296,"evening","3.4 km · about 11 min","https://maps.app.goo.gl/Z76essyKGTvngS3a8","assets/attractions/marina.jpg"],
+["MG Road Sunday Market",11.936,79.829,"day","Shopping · about 1.8 km","https://www.google.com/maps/search/?api=1&query=MG+Road+Sunday+Market+Pondicherry","assets/attractions/mg-road.jpg"],["Nehru Street",11.934,79.830,"day","Shopping · about 1.7 km","https://www.google.com/maps/search/?api=1&query=Nehru+Street+Pondicherry","assets/attractions/nehru-street.jpg"],["Food Street",11.9345,79.83,"evening","White Town side","https://maps.app.goo.gl/7kzQnHuYuyLCav5s9","assets/attractions/food.jpg"]];
+const colors={home:"#14532d",otw:"#d97706",day:"#2563eb",evening:"#7c3aed"};const bounds=[];
+places.forEach(p=>{const icon=L.divIcon({className:"",html:`<div style="background:${colors[p[3]]};color:white;border:2px solid white;border-radius:50%;width:${p[3]=="home"?34:26}px;height:${p[3]=="home"?34:26}px;display:grid;place-items:center;font-weight:800;box-shadow:0 2px 8px #0006">${p[3]=="home"?"⌂":"📍"}</div>`,iconSize:[34,34],iconAnchor:[17,17]});
+L.marker([p[1],p[2]],{icon}).addTo(map).bindPopup(`<img src="${p[6]}"><h3>${p[0]}</h3><p>${p[4]}</p><a target="_blank" href="${p[5]}">Open in Google Maps</a>`);
+if(p[3]!="home")L.polyline([[11.93337,79.82066],[p[1],p[2]]],{color:colors[p[3]],weight:1.5,opacity:.45,dashArray:"5 6"}).addTo(map);
+bounds.push([p[1],p[2]]);});
+map.fitBounds(bounds,{padding:[35,35]});
+</script></body></html>
