@@ -113,11 +113,11 @@ footer a{color:var(--green);font-weight:700;padding:10px 6px;display:inline-bloc
 
 <script>
 var OPENINGS = [
-  "We stayed at JM Home Stay during our Pondicherry trip.",
-  "Our stay at JM Home Stay, Pondicherry, was a pleasant one.",
-  "We booked JM Home Stay for our Pondicherry visit and were glad we did.",
-  "Stayed at JM Home Stay in Kennady Nagar, Pondicherry.",
-  "JM Home Stay made our Pondicherry trip easy and comfortable."
+  "We had a {adj} stay at JM Home Stay during our Pondicherry trip.",
+  "Our stay at JM Home Stay, Pondicherry, was a {adj} one.",
+  "We booked JM Home Stay for our Pondicherry visit and had a {adj} stay.",
+  "Stayed at JM Home Stay in Kennady Nagar, Pondicherry, and had a {adj} time.",
+  "JM Home Stay made our Pondicherry trip {adj} and comfortable."
 ];
 var CLOSINGS = [
   "Would happily stay here again.",
@@ -185,11 +185,11 @@ function isoWeek(date) {
 var WEEKLY_SETS = [
   { openings: [0, 1, 2], closings: [0, 1, 2], phrases: [0, 1],
     adjectives: ["lovely", "pleasant", "comfortable", "homely", "restful", "cheerful"] },
-  { openings: [1, 3, 4], closings: [2, 3, 4], phrases: [1, 2],
+  { openings: [1, 2, 3], closings: [1, 2, 3], phrases: [1, 2],
     adjectives: ["relaxing", "wonderful", "peaceful", "welcoming", "cosy", "calm"] },
-  { openings: [2, 3, 0], closings: [4, 5, 0], phrases: [2, 3],
+  { openings: [2, 3, 4], closings: [2, 3, 4], phrases: [2, 3],
     adjectives: ["cheerful", "peaceful", "welcoming", "cosy", "calm", "homely"] },
-  { openings: [4, 0, 1], closings: [5, 1, 3], phrases: [3, 0],
+  { openings: [3, 4, 0], closings: [3, 4, 0], phrases: [3, 0],
     adjectives: ["wonderful", "pleasant", "homely", "cheerful", "restful", "welcoming"] }
 ];
 var weekSet = WEEKLY_SETS[(isoWeek(new Date()) - 1) % WEEKLY_SETS.length];
@@ -222,7 +222,7 @@ function buildDraft() {
     var t = order[i]; order[i] = order[j]; order[j] = t;
   }
   var starter = cycleNext(starterQueue, weekSet.openings.map(function (i) { return OPENINGS[i]; }));
-  var parts = [starter.replace(/pleasant|comfortable|lovely|relaxing|wonderful/, cycleNext(adjectiveQueue, weekSet.adjectives))];
+  var parts = [starter.replace("{adj}", cycleNext(adjectiveQueue, weekSet.adjectives))];
   order.forEach(function (idx) { parts.push(pick(weeklyPhrases(idx))); });
   parts.push(cycleNext(closingQueue, weekSet.closings.map(function (i) { return CLOSINGS[i]; })));
   return parts.join(" ");
