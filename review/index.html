@@ -88,7 +88,7 @@ footer a{color:var(--green);font-weight:700;padding:10px 6px;display:inline-bloc
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span id="copyOpenLabel">Copy &amp; open Google</span>
       </a>
-      <p class="micro">Opens the Google review page, in the Maps app if you have it. Just paste and pick your stars. Google only asks you to sign in if you are signed out; that is Google's rule for every review.</p>
+      <p class="micro">Opens the Google review page, in the Maps app if you have it. Just paste your review. Google only asks you to sign in if you are signed out; that is Google's rule for every review.</p>
       <div class="draft-actions">
         <button type="button" class="text-btn" id="shuffle">Try different wording</button>
         <button type="button" class="text-btn" id="copyOnly">Copy only</button>
@@ -164,6 +164,47 @@ var HIGHLIGHTS = [
     "Kitchen facilities and free parking were a big plus for our group."
   ]]
 ];
+// Weekly wording set: the ISO week number picks one of four sets, so the
+// starter, adjective, closing and highlight phrases rotate each week.
+// Within a visit, tags, starters and adjectives are shuffled.
+function shuffle(list) {
+  var copy = list.slice();
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+  }
+  return copy;
+}
+function isoWeek(date) {
+  var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  var day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+var WEEKLY_SETS = [
+  { openings: [0, 1, 2], closings: [0, 1, 2], phrases: [0, 1],
+    adjectives: ["lovely", "pleasant", "comfortable", "homely", "restful", "cheerful"] },
+  { openings: [1, 3, 4], closings: [2, 3, 4], phrases: [1, 2],
+    adjectives: ["relaxing", "wonderful", "peaceful", "welcoming", "cosy", "calm"] },
+  { openings: [2, 3, 0], closings: [4, 5, 0], phrases: [2, 3],
+    adjectives: ["cheerful", "peaceful", "welcoming", "cosy", "calm", "homely"] },
+  { openings: [4, 0, 1], closings: [5, 1, 3], phrases: [3, 0],
+    adjectives: ["wonderful", "pleasant", "homely", "cheerful", "restful", "welcoming"] }
+];
+var weekSet = WEEKLY_SETS[(isoWeek(new Date()) - 1) % WEEKLY_SETS.length];
+var tagOrder = shuffle(HIGHLIGHTS.map(function (h, idx) { return idx; }));
+var starterQueue = [], adjectiveQueue = [], closingQueue = [];
+function cycleNext(queue, source) {
+  if (!queue.length) {
+    var shuffled = shuffle(source);
+    for (var i = 0; i < shuffled.length; i++) queue.push(shuffled[i]);
+  }
+  return queue.pop();
+}
+function weeklyPhrases(idx) {
+  return weekSet.phrases.map(function (p) { return HIGHLIGHTS[idx][1][p]; });
+}
 var chipsEl = document.getElementById("chips");
 var draftEl = document.getElementById("draft");
 var box = document.getElementById("review");
@@ -180,9 +221,10 @@ function buildDraft() {
     var j = Math.floor(Math.random() * (i + 1));
     var t = order[i]; order[i] = order[j]; order[j] = t;
   }
-  var parts = [pick(OPENINGS)];
-  order.forEach(function (idx) { parts.push(pick(HIGHLIGHTS[idx][1])); });
-  parts.push(pick(CLOSINGS));
+  var starter = cycleNext(starterQueue, weekSet.openings.map(function (i) { return OPENINGS[i]; }));
+  var parts = [starter.replace(/pleasant|comfortable|lovely|relaxing|wonderful/, cycleNext(adjectiveQueue, weekSet.adjectives))];
+  order.forEach(function (idx) { parts.push(pick(weeklyPhrases(idx))); });
+  parts.push(cycleNext(closingQueue, weekSet.closings.map(function (i) { return CLOSINGS[i]; })));
   return parts.join(" ");
 }
 
@@ -198,7 +240,7 @@ function regenerate() {
   draftEl.classList.add("show");
 }
 
-HIGHLIGHTS.forEach(function (h, idx) {
+tagOrder.forEach(function (idx) { var h = HIGHLIGHTS[idx];
   var b = document.createElement("button");
   b.type = "button";
   b.className = "chip";
@@ -258,7 +300,7 @@ var copyOpenLabel = document.getElementById("copyOpenLabel");
 document.getElementById("copyOpen").addEventListener("click", function () {
   copyDraft(function () {
     copyOpenLabel.textContent = "Copied, paste it on Google";
-    showToast("Copied. Paste it on Google and pick your stars.");
+    showToast("Copied. Paste it on Google.");
     setTimeout(function () { copyOpenLabel.textContent = "Copy & open Google"; }, 4000);
   });
 });
